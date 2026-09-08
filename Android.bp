@@ -37,6 +37,7 @@ cc_defaults {
 
     srcs: [
         "amdgpu.c",
+        "dri.c",
         "drv.c",
         "dumb_driver.c",
         "exynos.c",
@@ -64,6 +65,36 @@ cc_defaults {
     ],
 
     cppflags: ["-std=c++14"],
+
+    target: {
+        android: {
+            // FloralDroid runs minigbm on AMD render nodes. Keep the backend
+            // in every Android minigbm consumer so allocator and mapper agree
+            // on BO layout, without imposing AMD's private headers on host GBM.
+            cflags: ["-DDRV_AMDGPU"],
+            include_dirs: [
+                "external/libdrm/amdgpu",
+                "external/mesa3d/include",
+            ],
+            header_libs: ["libdrm_headers"],
+            shared_libs: ["libdl"],
+        },
+    },
+
+    arch: {
+        x86_64: {
+            cflags: ["-DDRI_DRIVER_DIR=/vendor/lib64/dri"],
+        },
+        x86: {
+            cflags: ["-DDRI_DRIVER_DIR=/vendor/lib/dri"],
+        },
+    },
+}
+
+cc_library_headers {
+    name: "libminigbm_cros_gralloc_headers",
+    vendor: true,
+    export_include_dirs: ["."],
 }
 
 cc_defaults {
