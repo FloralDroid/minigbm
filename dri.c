@@ -67,6 +67,10 @@ static bool lookup_extension(const __DRIextension *const *extensions, const char
 	return false;
 }
 
+static const __DRIuseInvalidateExtension use_invalidate = {
+	.base = { __DRI_USE_INVALIDATE, __DRI_USE_INVALIDATE_VERSION },
+};
+
 /*
  * Close Gem Handle
  */
@@ -193,7 +197,7 @@ int dri_init(struct driver *drv, const char *dri_so_path, const char *driver_suf
 {
 	char fname[128];
 	const __DRIextension **(*get_extensions)();
-	const __DRIextension *loader_extensions[] = { NULL };
+	const __DRIextension *loader_extensions[] = { &use_invalidate.base, NULL };
 
 	struct dri_driver *dri = drv->priv;
 
