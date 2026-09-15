@@ -68,9 +68,7 @@ cc_defaults {
 
     target: {
         android: {
-            // FloralDroid runs minigbm on AMD render nodes. Keep the backend
-            // in every Android minigbm consumer so allocator and mapper agree
-            // on BO layout, without imposing AMD's private headers on host GBM.
+            // AMD GPUs are supported on both server architectures.
             cflags: ["-DDRV_AMDGPU"],
             include_dirs: [
                 "external/libdrm/amdgpu",
@@ -82,11 +80,31 @@ cc_defaults {
     },
 
     arch: {
+        arm64: {
+            cflags: [
+                "-DDRI_DRIVER_DIR=/vendor/lib64/dri",
+                "-DDRV_MSM",
+                "-DDRV_VC4",
+            ],
+        },
+        arm: {
+            cflags: [
+                "-DDRI_DRIVER_DIR=/vendor/lib/dri",
+                "-DDRV_MSM",
+                "-DDRV_VC4",
+            ],
+        },
         x86_64: {
-            cflags: ["-DDRI_DRIVER_DIR=/vendor/lib64/dri"],
+            cflags: [
+                "-DDRI_DRIVER_DIR=/vendor/lib64/dri",
+                "-DDRV_I915",
+            ],
         },
         x86: {
-            cflags: ["-DDRI_DRIVER_DIR=/vendor/lib/dri"],
+            cflags: [
+                "-DDRI_DRIVER_DIR=/vendor/lib/dri",
+                "-DDRV_I915",
+            ],
         },
     },
 }
